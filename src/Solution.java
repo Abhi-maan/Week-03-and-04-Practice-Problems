@@ -1,108 +1,149 @@
 import java.util.*;
 
-// Client class
-class Client {
-    String name;
-    int riskScore;
-    double accountBalance;
+// Trade class
+class Trade {
+    String id;
+    int volume;
 
-    Client(String name, int riskScore, double accountBalance) {
-        this.name = name;
-        this.riskScore = riskScore;
-        this.accountBalance = accountBalance;
+    Trade(String id, int volume) {
+        this.id = id;
+        this.volume = volume;
     }
 
     public String toString() {
-        return name + ":" + riskScore;
+        return id + ":" + volume;
     }
 }
 
 public class Solution {
 
-    // 🔹 Bubble Sort (ascending riskScore)
-    static void bubbleSort(Client[] arr) {
-        int n = arr.length;
-        int swaps = 0;
+    // 🔹 Merge Sort (ascending, stable)
+    static void mergeSort(Trade[] arr, int left, int right) {
+        if (left >= right) return;
 
-        for (int i = 0; i < n - 1; i++) {
-            boolean swapped = false;
+        int mid = (left + right) / 2;
 
-            for (int j = 0; j < n - i - 1; j++) {
-                if (arr[j].riskScore > arr[j + 1].riskScore) {
-                    // swap
-                    Client temp = arr[j];
-                    arr[j] = arr[j + 1];
-                    arr[j + 1] = temp;
+        mergeSort(arr, left, mid);
+        mergeSort(arr, mid + 1, right);
 
-                    swaps++;
-                    swapped = true;
-                }
+        merge(arr, left, mid, right);
+    }
+
+    static void merge(Trade[] arr, int left, int mid, int right) {
+        Trade[] temp = new Trade[right - left + 1];
+
+        int i = left, j = mid + 1, k = 0;
+
+        while (i <= mid && j <= right) {
+            if (arr[i].volume <= arr[j].volume) {
+                temp[k++] = arr[i++];
+            } else {
+                temp[k++] = arr[j++];
             }
-
-            // early stop if already sorted
-            if (!swapped) break;
         }
 
-        System.out.println("Bubble Sort (Ascending): " + Arrays.toString(arr));
-        System.out.println("Swaps: " + swaps);
+        while (i <= mid) temp[k++] = arr[i++];
+        while (j <= right) temp[k++] = arr[j++];
+
+        for (int p = 0; p < temp.length; p++) {
+            arr[left + p] = temp[p];
+        }
     }
 
-    // 🔹 Insertion Sort (descending riskScore + accountBalance)
-    static void insertionSort(Client[] arr) {
-        int n = arr.length;
+    // 🔹 Quick Sort (descending)
+    static void quickSort(Trade[] arr, int low, int high) {
+        if (low < high) {
+            int pi = partition(arr, low, high);
 
-        for (int i = 1; i < n; i++) {
-            Client key = arr[i];
-            int j = i - 1;
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
+        }
+    }
 
-            // shift while smaller risk OR same risk but smaller balance
-            while (j >= 0 && compare(arr[j], key) < 0) {
-                arr[j + 1] = arr[j];
-                j--;
+    // Lomuto partition (descending)
+    static int partition(Trade[] arr, int low, int high) {
+        int pivot = arr[high].volume;
+        int i = low - 1;
+
+        for (int j = low; j < high; j++) {
+            if (arr[j].volume > pivot) { // DESC
+                i++;
+                Trade temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
             }
-            arr[j + 1] = key;
         }
 
-        System.out.println("Insertion Sort (Descending): " + Arrays.toString(arr));
+        Trade temp = arr[i + 1];
+        arr[i + 1] = arr[high];
+        arr[high] = temp;
+
+        return i + 1;
     }
 
-    // 🔹 Compare for descending order
-    static int compare(Client c1, Client c2) {
-        if (c1.riskScore != c2.riskScore) {
-            return Integer.compare(c1.riskScore, c2.riskScore);
+    // 🔹 Merge two sorted lists (ascending)
+    static Trade[] mergeTwoSorted(Trade[] a, Trade[] b) {
+        int i = 0, j = 0, k = 0;
+        Trade[] result = new Trade[a.length + b.length];
+
+        while (i < a.length && j < b.length) {
+            if (a[i].volume <= b[j].volume) {
+                result[k++] = a[i++];
+            } else {
+                result[k++] = b[j++];
+            }
         }
-        return Double.compare(c1.accountBalance, c2.accountBalance);
+
+        while (i < a.length) result[k++] = a[i++];
+        while (j < b.length) result[k++] = b[j++];
+
+        return result;
     }
 
-    // 🔹 Top 10 highest risk clients
-    static void topRiskClients(Client[] arr, int k) {
-        System.out.print("Top " + k + " High Risk Clients: ");
-
-        for (int i = 0; i < Math.min(k, arr.length); i++) {
-            System.out.print(arr[i].name + "(" + arr[i].riskScore + ") ");
+    // 🔹 Total volume
+    static int totalVolume(Trade[] arr) {
+        int sum = 0;
+        for (Trade t : arr) {
+            sum += t.volume;
         }
-        System.out.println();
+        return sum;
     }
 
     public static void main(String[] args) {
 
-        Client[] clients = {
-                new Client("clientC", 80, 5000),
-                new Client("clientA", 20, 1000),
-                new Client("clientB", 50, 3000)
+        Trade[] trades = {
+                new Trade("trade3", 500),
+                new Trade("trade1", 100),
+                new Trade("trade2", 300)
         };
 
-        // Copy arrays for independent sorting
-        Client[] bubbleArr = Arrays.copyOf(clients, clients.length);
-        Client[] insertionArr = Arrays.copyOf(clients, clients.length);
+        // Copy arrays
+        Trade[] mergeArr = Arrays.copyOf(trades, trades.length);
+        Trade[] quickArr = Arrays.copyOf(trades, trades.length);
 
-        // 🔹 Bubble Sort (ascending)
-        bubbleSort(bubbleArr);
+        // 🔹 Merge Sort (ascending)
+        mergeSort(mergeArr, 0, mergeArr.length - 1);
+        System.out.println("Merge Sort (Asc): " + Arrays.toString(mergeArr));
 
-        // 🔹 Insertion Sort (descending)
-        insertionSort(insertionArr);
+        // 🔹 Quick Sort (descending)
+        quickSort(quickArr, 0, quickArr.length - 1);
+        System.out.println("Quick Sort (Desc): " + Arrays.toString(quickArr));
 
-        // 🔹 Top 10 risks
-        topRiskClients(insertionArr, 10);
+        // 🔹 Merge two sorted lists (example)
+        Trade[] morning = {
+                new Trade("m1", 100),
+                new Trade("m2", 300)
+        };
+
+        Trade[] afternoon = {
+                new Trade("a1", 200),
+                new Trade("a2", 400)
+        };
+
+        Trade[] merged = mergeTwoSorted(morning, afternoon);
+        System.out.println("Merged Trades: " + Arrays.toString(merged));
+
+        // 🔹 Total volume
+        System.out.println("Total Volume: " + totalVolume(merged));
     }
 }
