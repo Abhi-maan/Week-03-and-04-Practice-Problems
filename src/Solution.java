@@ -1,42 +1,42 @@
 import java.util.*;
 
-// Trade class
-class Trade {
-    String id;
-    int volume;
+class Asset {
+    String name;
+    double returnRate;
+    double volatility;
 
-    Trade(String id, int volume) {
-        this.id = id;
-        this.volume = volume;
+    Asset(String name, double returnRate, double volatility) {
+        this.name = name;
+        this.returnRate = returnRate;
+        this.volatility = volatility;
     }
 
     public String toString() {
-        return id + ":" + volume;
+        return name + ":" + returnRate + "%";
     }
 }
 
 public class Solution {
 
-    // 🔹 Merge Sort (ascending, stable)
-    static void mergeSort(Trade[] arr, int left, int right) {
+    // 🔹 Merge Sort (stable, ascending returnRate)
+    static void mergeSort(Asset[] arr, int left, int right) {
         if (left >= right) return;
 
         int mid = (left + right) / 2;
-
         mergeSort(arr, left, mid);
         mergeSort(arr, mid + 1, right);
 
         merge(arr, left, mid, right);
     }
 
-    static void merge(Trade[] arr, int left, int mid, int right) {
-        Trade[] temp = new Trade[right - left + 1];
+    static void merge(Asset[] arr, int left, int mid, int right) {
+        Asset[] temp = new Asset[right - left + 1];
 
         int i = left, j = mid + 1, k = 0;
 
         while (i <= mid && j <= right) {
-            if (arr[i].volume <= arr[j].volume) {
-                temp[k++] = arr[i++];
+            if (arr[i].returnRate <= arr[j].returnRate) {
+                temp[k++] = arr[i++]; // keeps stability
             } else {
                 temp[k++] = arr[j++];
             }
@@ -50,9 +50,17 @@ public class Solution {
         }
     }
 
-    // 🔹 Quick Sort (descending)
-    static void quickSort(Trade[] arr, int low, int high) {
+    // 🔹 Quick Sort (DESC returnRate + ASC volatility)
+    static void quickSort(Asset[] arr, int low, int high) {
+        if (high - low < 10) { // small partition → insertion sort
+            insertionSort(arr, low, high);
+            return;
+        }
+
         if (low < high) {
+            int pivotIndex = medianOfThree(arr, low, high);
+            swap(arr, pivotIndex, high);
+
             int pi = partition(arr, low, high);
 
             quickSort(arr, low, pi - 1);
@@ -60,90 +68,83 @@ public class Solution {
         }
     }
 
-    // Lomuto partition (descending)
-    static int partition(Trade[] arr, int low, int high) {
-        int pivot = arr[high].volume;
+    // 🔹 Partition
+    static int partition(Asset[] arr, int low, int high) {
+        Asset pivot = arr[high];
         int i = low - 1;
 
         for (int j = low; j < high; j++) {
-            if (arr[j].volume > pivot) { // DESC
+            if (compare(arr[j], pivot) < 0) {
                 i++;
-                Trade temp = arr[i];
-                arr[i] = arr[j];
-                arr[j] = temp;
+                swap(arr, i, j);
             }
         }
 
-        Trade temp = arr[i + 1];
-        arr[i + 1] = arr[high];
-        arr[high] = temp;
-
+        swap(arr, i + 1, high);
         return i + 1;
     }
 
-    // 🔹 Merge two sorted lists (ascending)
-    static Trade[] mergeTwoSorted(Trade[] a, Trade[] b) {
-        int i = 0, j = 0, k = 0;
-        Trade[] result = new Trade[a.length + b.length];
-
-        while (i < a.length && j < b.length) {
-            if (a[i].volume <= b[j].volume) {
-                result[k++] = a[i++];
-            } else {
-                result[k++] = b[j++];
-            }
+    // 🔹 Compare: DESC returnRate, ASC volatility
+    static int compare(Asset a, Asset b) {
+        if (a.returnRate != b.returnRate) {
+            return Double.compare(b.returnRate, a.returnRate); // DESC
         }
-
-        while (i < a.length) result[k++] = a[i++];
-        while (j < b.length) result[k++] = b[j++];
-
-        return result;
+        return Double.compare(a.volatility, b.volatility); // ASC
     }
 
-    // 🔹 Total volume
-    static int totalVolume(Trade[] arr) {
-        int sum = 0;
-        for (Trade t : arr) {
-            sum += t.volume;
+    // 🔹 Median-of-3 pivot
+    static int medianOfThree(Asset[] arr, int low, int high) {
+        int mid = (low + high) / 2;
+
+        if (arr[low].returnRate > arr[mid].returnRate) swap(arr, low, mid);
+        if (arr[low].returnRate > arr[high].returnRate) swap(arr, low, high);
+        if (arr[mid].returnRate > arr[high].returnRate) swap(arr, mid, high);
+
+        return mid;
+    }
+
+    // 🔹 Random pivot alternative
+    static int randomPivot(int low, int high) {
+        return low + new Random().nextInt(high - low + 1);
+    }
+
+    // 🔹 Insertion Sort (for small partitions)
+    static void insertionSort(Asset[] arr, int low, int high) {
+        for (int i = low + 1; i <= high; i++) {
+            Asset key = arr[i];
+            int j = i - 1;
+
+            while (j >= low && compare(arr[j], key) > 0) {
+                arr[j + 1] = arr[j];
+                j--;
+            }
+            arr[j + 1] = key;
         }
-        return sum;
+    }
+
+    static void swap(Asset[] arr, int i, int j) {
+        Asset temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
     }
 
     public static void main(String[] args) {
 
-        Trade[] trades = {
-                new Trade("trade3", 500),
-                new Trade("trade1", 100),
-                new Trade("trade2", 300)
+        Asset[] assets = {
+                new Asset("AAPL", 12, 5),
+                new Asset("TSLA", 8, 9),
+                new Asset("GOOG", 15, 4)
         };
 
-        // Copy arrays
-        Trade[] mergeArr = Arrays.copyOf(trades, trades.length);
-        Trade[] quickArr = Arrays.copyOf(trades, trades.length);
+        Asset[] mergeArr = Arrays.copyOf(assets, assets.length);
+        Asset[] quickArr = Arrays.copyOf(assets, assets.length);
 
-        // 🔹 Merge Sort (ascending)
+        // 🔹 Merge Sort
         mergeSort(mergeArr, 0, mergeArr.length - 1);
         System.out.println("Merge Sort (Asc): " + Arrays.toString(mergeArr));
 
-        // 🔹 Quick Sort (descending)
+        // 🔹 Quick Sort
         quickSort(quickArr, 0, quickArr.length - 1);
         System.out.println("Quick Sort (Desc): " + Arrays.toString(quickArr));
-
-        // 🔹 Merge two sorted lists (example)
-        Trade[] morning = {
-                new Trade("m1", 100),
-                new Trade("m2", 300)
-        };
-
-        Trade[] afternoon = {
-                new Trade("a1", 200),
-                new Trade("a2", 400)
-        };
-
-        Trade[] merged = mergeTwoSorted(morning, afternoon);
-        System.out.println("Merged Trades: " + Arrays.toString(merged));
-
-        // 🔹 Total volume
-        System.out.println("Total Volume: " + totalVolume(merged));
     }
 }
