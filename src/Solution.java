@@ -2,129 +2,88 @@ import java.util.*;
 
 public class Solution {
 
-    // 🔹 Linear Search (first occurrence)
-    static int linearFirst(String[] arr, String target) {
+    // 🔹 Linear Search (unsorted)
+    static int linearSearch(int[] arr, int target) {
         int comparisons = 0;
 
         for (int i = 0; i < arr.length; i++) {
             comparisons++;
-            if (arr[i].equals(target)) {
-                System.out.println("Linear First Index: " + i);
+            if (arr[i] == target) {
+                System.out.println("Linear Found at index: " + i);
                 System.out.println("Comparisons: " + comparisons);
                 return i;
             }
         }
 
-        System.out.println("Not Found, Comparisons: " + comparisons);
+        System.out.println("Not Found (Linear), Comparisons: " + comparisons);
         return -1;
     }
 
-    // 🔹 Linear Search (last occurrence)
-    static int linearLast(String[] arr, String target) {
-        int comparisons = 0;
-        int index = -1;
+    // 🔹 Binary Search: lower_bound (insertion point)
+    static int lowerBound(int[] arr, int target) {
+        int low = 0, high = arr.length;
 
-        for (int i = 0; i < arr.length; i++) {
-            comparisons++;
-            if (arr[i].equals(target)) {
-                index = i;
-            }
-        }
-
-        System.out.println("Linear Last Index: " + index);
-        System.out.println("Comparisons: " + comparisons);
-        return index;
-    }
-
-    // 🔹 Binary Search (any occurrence)
-    static int binarySearch(String[] arr, String target) {
-        int low = 0, high = arr.length - 1;
-        int comparisons = 0;
-
-        while (low <= high) {
-            comparisons++;
+        while (low < high) {
             int mid = (low + high) / 2;
 
-            if (arr[mid].equals(target)) {
-                System.out.println("Binary Found at Index: " + mid);
-                System.out.println("Comparisons: " + comparisons);
-                return mid;
-            } else if (arr[mid].compareTo(target) < 0) {
+            if (arr[mid] < target) {
                 low = mid + 1;
             } else {
-                high = mid - 1;
+                high = mid;
             }
         }
-
-        System.out.println("Not Found, Comparisons: " + comparisons);
-        return -1;
+        return low; // insertion index
     }
 
-    // 🔹 Count occurrences using Binary Search
-    static int countOccurrences(String[] arr, String target) {
-        int first = firstOccurrence(arr, target);
-        int last = lastOccurrence(arr, target);
+    // 🔹 Binary Search: upper_bound
+    static int upperBound(int[] arr, int target) {
+        int low = 0, high = arr.length;
 
-        if (first == -1) return 0;
-        return last - first + 1;
-    }
-
-    // 🔹 First occurrence (Binary)
-    static int firstOccurrence(String[] arr, String target) {
-        int low = 0, high = arr.length - 1;
-        int result = -1;
-
-        while (low <= high) {
+        while (low < high) {
             int mid = (low + high) / 2;
 
-            if (arr[mid].equals(target)) {
-                result = mid;
-                high = mid - 1; // move left
-            } else if (arr[mid].compareTo(target) < 0) {
+            if (arr[mid] <= target) {
                 low = mid + 1;
             } else {
-                high = mid - 1;
+                high = mid;
             }
         }
-        return result;
+        return low;
     }
 
-    // 🔹 Last occurrence (Binary)
-    static int lastOccurrence(String[] arr, String target) {
-        int low = 0, high = arr.length - 1;
-        int result = -1;
+    // 🔹 Floor (largest ≤ target)
+    static Integer floor(int[] arr, int target) {
+        int idx = lowerBound(arr, target);
 
-        while (low <= high) {
-            int mid = (low + high) / 2;
+        if (idx == arr.length) return arr[arr.length - 1];
+        if (arr[idx] == target) return arr[idx];
+        if (idx == 0) return null;
 
-            if (arr[mid].equals(target)) {
-                result = mid;
-                low = mid + 1; // move right
-            } else if (arr[mid].compareTo(target) < 0) {
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
-        }
-        return result;
+        return arr[idx - 1];
+    }
+
+    // 🔹 Ceiling (smallest ≥ target)
+    static Integer ceiling(int[] arr, int target) {
+        int idx = lowerBound(arr, target);
+
+        if (idx == arr.length) return null;
+        return arr[idx];
     }
 
     public static void main(String[] args) {
 
-        // 🔹 Sorted logs (required for binary search)
-        String[] logs = {"accA", "accB", "accB", "accC"};
-
-        String target = "accB";
+        int[] risks = {10, 25, 50, 100};
+        int target = 30;
 
         // 🔹 Linear Search
-        linearFirst(logs, target);
-        linearLast(logs, target);
+        linearSearch(risks, target);
 
-        // 🔹 Binary Search
-        binarySearch(logs, target);
+        // 🔹 Binary Search (insertion point)
+        int insertPos = lowerBound(risks, target);
+        System.out.println("Insertion Index (lower_bound): " + insertPos);
 
-        // 🔹 Count occurrences
-        int count = countOccurrences(logs, target);
-        System.out.println("Total Occurrences: " + count);
+        // 🔹 Floor & Ceiling
+        System.out.println("Floor: " + floor(risks, target));
+        System.out.println("Ceiling: " + ceiling(risks, target));
     }
 }
